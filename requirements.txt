@@ -1,0 +1,6 @@
+# requirements.txt
+# Añade aquí los paquetes necesarios para tu proyecto
+# Ejemplo:
+pandas
+numpy
+scikit-learn
