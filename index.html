@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tennis Predictor API — Docs</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0d0f;
+    --bg2: #111518;
+    --bg3: #181d21;
+    --border: #1f2730;
+    --green: #00e676;
+    --green-dim: #00e67622;
+    --yellow: #ffd600;
+    --yellow-dim: #ffd60018;
+    --red: #ff1744;
+    --red-dim: #ff174418;
+    --blue: #448aff;
+    --blue-dim: #448aff18;
+    --text: #e8edf2;
+    --text-dim: #6b7c8d;
+    --text-mid: #9aaab8;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Syne', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── BACKGROUND TEXTURE ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      repeating-linear-gradient(0deg, transparent, transparent 40px, #ffffff04 40px, #ffffff04 41px),
+      repeating-linear-gradient(90deg, transparent, transparent 40px, #ffffff03 40px, #ffffff03 41px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── LAYOUT ── */
+  .container {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 0 24px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── HEADER ── */
+  header {
+    padding: 60px 0 48px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 56px;
+    position: relative;
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .badge {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 4px;
+    border: 1px solid;
+  }
+
+  .badge-green { color: var(--green); border-color: var(--green); background: var(--green-dim); }
+  .badge-blue  { color: var(--blue);  border-color: var(--blue);  background: var(--blue-dim);  }
+  .badge-yellow{ color: var(--yellow);border-color: var(--yellow);background: var(--yellow-dim);}
+
+  h1 {
+    font-size: clamp(32px, 5vw, 52px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    color: var(--text);
+  }
+
+  h1 span { color: var(--green); }
+
+  .subtitle {
+    margin-top: 14px;
+    color: var(--text-mid);
+    font-size: 16px;
+    font-weight: 400;
+    max-width: 560px;
+    line-height: 1.6;
+  }
+
+  .base-url {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 24px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-family: var(--mono);
+    font-size: 13px;
+  }
+
+  .base-url .label { color: var(--text-dim); font-size: 11px; }
+  .base-url .url   { color: var(--green); }
+
+  /* ── SECTIONS ── */
+  section { margin-bottom: 56px; }
+
+  h2 {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  h2::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  h3 {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  /* ── ENDPOINT CARD ── */
+  .endpoint-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .endpoint-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .method {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 12px;
+    border-radius: 6px;
+    letter-spacing: 0.05em;
+  }
+
+  .method-post { background: var(--green-dim); color: var(--green); border: 1px solid var(--green); }
+  .method-get  { background: var(--blue-dim);  color: var(--blue);  border: 1px solid var(--blue);  }
+
+  .path {
+    font-family: var(--mono);
+    font-size: 15px;
+    color: var(--text);
+  }
+
+  .endpoint-desc {
+    padding: 16px 24px;
+    color: var(--text-mid);
+    font-size: 14px;
+    line-height: 1.6;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* ── PARAMS TABLE ── */
+  .params-section { padding: 24px; }
+
+  .params-title {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 16px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  th {
+    text-align: left;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    line-height: 1.5;
+  }
+
+  tr:last-child td { border-bottom: none; }
+
+  .param-name {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--blue);
+  }
+
+  .param-type {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--yellow);
+  }
+
+  .param-req {
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+
+  .req  { color: var(--red);   }
+  .opt  { color: var(--text-dim); }
+
+  .param-desc { color: var(--text-mid); }
+
+  /* ── CODE BLOCKS ── */
+  .code-block {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 16px 0;
+  }
+
+  .code-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .copy-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .copy-btn:hover { color: var(--green); border-color: var(--green); }
+
+  pre {
+    padding: 20px;
+    overflow-x: auto;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--text);
+  }
+
+  .k  { color: #ff7b72; }   /* keyword / method */
+  .s  { color: #a5d6ff; }   /* string */
+  .n  { color: var(--green); } /* number */
+  .c  { color: var(--text-dim); font-style: italic; } /* comment */
+  .p  { color: var(--yellow); } /* property */
+  .v  { color: #ffa657; }   /* value */
+
+  /* ── RESPONSE CARD ── */
+  .response-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-top: 24px;
+  }
+
+  .response-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .status {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 4px;
+  }
+
+  .status-200 { background: var(--green-dim); color: var(--green); }
+  .status-400 { background: var(--red-dim);   color: var(--red);   }
+
+  /* ── CONFIDENCE TABLE ── */
+  .conf-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .conf-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+    text-align: center;
+  }
+
+  .conf-icon { font-size: 24px; margin-bottom: 8px; }
+  .conf-label { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+  .conf-range { font-family: var(--mono); font-size: 12px; color: var(--text-dim); margin-bottom: 8px; }
+  .conf-desc  { font-size: 12px; color: var(--text-mid); line-height: 1.5; }
+
+  /* ── INSTALL SECTION ── */
+  .install-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .step {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+  }
+
+  .step-num {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--green);
+    background: var(--green-dim);
+    border: 1px solid var(--green);
+    border-radius: 50%;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .step-content { flex: 1; }
+  .step-title { font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+  .step-code  {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--green);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 12px;
+    margin-top: 8px;
+    display: block;
+    white-space: pre;
+  }
+
+  /* ── SURFACES TABLE ── */
+  .surfaces {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .surf-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    text-align: center;
+  }
+
+  .surf-icon { font-size: 20px; margin-bottom: 6px; }
+  .surf-name { font-family: var(--mono); font-size: 13px; color: var(--blue); }
+  .surf-ex   { font-size: 11px; color: var(--text-dim); margin-top: 4px; }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 32px 0;
+    color: var(--text-dim);
+    font-size: 12px;
+    font-family: var(--mono);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  @media (max-width: 640px) {
+    .conf-grid { grid-template-columns: 1fr; }
+    .surfaces  { grid-template-columns: 1fr 1fr; }
+    footer     { flex-direction: column; gap: 8px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-top">
+      <span class="badge badge-green">v1.0</span>
+      <span class="badge badge-blue">REST API</span>
+      <span class="badge badge-yellow">XGBoost</span>
+    </div>
+    <h1>🎾 Tennis<span>Predictor</span></h1>
+    <p class="subtitle">API de predicción de partidos ATP. Combina ELO por superficie, XGBoost y análisis de forma, racha, ranking y edad para predecir el ganador con probabilidades.</p>
+    <div class="base-url">
+      <span class="label">base url</span>
+      <span class="url">http://localhost:8000</span>
+    </div>
+  </header>
+
+  <!-- INSTALACIÓN -->
+  <section>
+    <h2>Instalación y arranque</h2>
+    <div class="install-steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <div class="step-title">Instalar dependencias</div>
+          <code class="step-code">pip install fastapi uvicorn xgboost scikit-learn pandas numpy joblib</code>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <div class="step-title">Colocar archivos en la misma carpeta</div>
+          <code class="step-code">predict.py  ← modelo predictor
+api.py      ← servidor FastAPI
+atp_matches_2010.csv … atp_matches_2025.csv
+tennis_model.pkl  ← se genera automáticamente al primer arranque</code>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <div class="step-title">Arrancar el servidor</div>
+          <code class="step-code">uvicorn api:app --reload</code>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <div class="step-title">Interfaz visual interactiva (Swagger)</div>
+          <code class="step-code">http://localhost:8000/docs</code>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ENDPOINT POST /predict -->
+  <section>
+    <h2>Endpoints</h2>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header">
+        <span class="method method-post">POST</span>
+        <span class="path">/predict</span>
+      </div>
+      <div class="endpoint-desc">
+        Predice el ganador de un partido entre dos jugadores ATP. Devuelve probabilidades, nivel de confianza y detalle de las métricas usadas por el modelo.
+      </div>
+
+      <!-- PARAMS -->
+      <div class="params-section">
+        <div class="params-title">Body — application/json</div>
+        <table>
+          <thead>
+            <tr>
+              <th>Parámetro</th>
+              <th>Tipo</th>
+              <th>Requerido</th>
+              <th>Descripción</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="param-name">player_a</span></td>
+              <td><span class="param-type">string</span></td>
+              <td><span class="param-req req">Sí</span></td>
+              <td class="param-desc">Nombre completo del jugador A (tal como aparece en el dataset Sackmann, ej: <code>"Carlos Alcaraz"</code>)</td>
+            </tr>
+            <tr>
+              <td><span class="param-name">player_b</span></td>
+              <td><span class="param-type">string</span></td>
+              <td><span class="param-req req">Sí</span></td>
+              <td class="param-desc">Nombre completo del jugador B</td>
+            </tr>
+            <tr>
+              <td><span class="param-name">surface</span></td>
+              <td><span class="param-type">string</span></td>
+              <td><span class="param-req opt">No</span></td>
+              <td class="param-desc">Superficie del partido. Default: <code>"Hard"</code>. Valores: <code>Hard</code>, <code>Clay</code>, <code>Grass</code>, <code>Carpet</code></td>
+            </tr>
+            <tr>
+              <td><span class="param-name">rank_a</span></td>
+              <td><span class="param-type">integer</span></td>
+              <td><span class="param-req opt">No</span></td>
+              <td class="param-desc">Ranking ATP actual del jugador A. Si no se pasa, usa el último ranking conocido del CSV (puede estar desactualizado)</td>
+            </tr>
+            <tr>
+              <td><span class="param-name">rank_b</span></td>
+              <td><span class="param-type">integer</span></td>
+              <td><span class="param-req opt">No</span></td>
+              <td class="param-desc">Ranking ATP actual del jugador B</td>
+            </tr>
+            <tr>
+              <td><span class="param-name">age_a</span></td>
+              <td><span class="param-type">float</span></td>
+              <td><span class="param-req opt">No</span></td>
+              <td class="param-desc">Edad actual del jugador A en años (ej: <code>21.5</code>). Mejora precisión cuando hay gran diferencia de edad</td>
+            </tr>
+            <tr>
+              <td><span class="param-name">age_b</span></td>
+              <td><span class="param-type">float</span></td>
+              <td><span class="param-req opt">No</span></td>
+              <td class="param-desc">Edad actual del jugador B en años</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- RESPONSE -->
+    <div class="response-card">
+      <div class="response-header">
+        <span class="status status-200">200 OK</span>
+        <span style="color: var(--text-dim); font-size: 13px;">Predicción exitosa</span>
+      </div>
+      <div class="code-block" style="border:none; border-radius:0; margin:0;">
+        <div class="code-header">
+          Response JSON
+          <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+        </div>
+        <pre>{
+  <span class="p">"winner"</span>:       <span class="s">"Carlos Alcaraz"</span>,
+  <span class="p">"loser"</span>:        <span class="s">"Novak Djokovic"</span>,
+  <span class="p">"prob_winner"</span>:  <span class="n">70.9</span>,          <span class="c">// % de probabilidad del ganador</span>
+  <span class="p">"prob_loser"</span>:   <span class="n">29.1</span>,          <span class="c">// % de probabilidad del perdedor</span>
+  <span class="p">"confidence"</span>:   <span class="s">"Alta"</span>,        <span class="c">// "Alta" | "Media" | "Baja"</span>
+  <span class="p">"surface"</span>:      <span class="s">"Clay"</span>,
+  <span class="p">"details"</span>: {
+    <span class="p">"elo_a"</span>:           <span class="n">1929.0</span>,  <span class="c">// ELO del jugador A en esta superficie</span>
+    <span class="p">"elo_b"</span>:           <span class="n">1937.0</span>,  <span class="c">// ELO del jugador B en esta superficie</span>
+    <span class="p">"elo_prob_a"</span>:      <span class="n">48.3</span>,    <span class="c">// probabilidad solo por ELO</span>
+    <span class="p">"ml_prob_a"</span>:       <span class="n">87.1</span>,    <span class="c">// probabilidad solo por XGBoost</span>
+    <span class="p">"rank_a"</span>:          <span class="n">1</span>,       <span class="c">// ranking ATP jugador A</span>
+    <span class="p">"rank_b"</span>:          <span class="n">7</span>,       <span class="c">// ranking ATP jugador B</span>
+    <span class="p">"age_a"</span>:           <span class="n">21.0</span>,
+    <span class="p">"age_b"</span>:           <span class="n">37.0</span>,
+    <span class="p">"form_a"</span>:          <span class="n">78.9</span>,    <span class="c">// win rate histórico general (%)</span>
+    <span class="p">"form_b"</span>:          <span class="n">84.8</span>,
+    <span class="p">"form_a_surface"</span>:  <span class="n">81.8</span>,    <span class="c">// win rate en esta superficie (%)</span>
+    <span class="p">"form_b_surface"</span>:  <span class="n">80.6</span>,
+    <span class="p">"h2h"</span>:             <span class="s">"4-5 (Carlos Alcaraz/Novak Djokovic)"</span>,
+    <span class="p">"h2h_total"</span>:       <span class="n">9</span>
+  }
+}</pre>
+      </div>
+    </div>
+
+    <div class="response-card" style="margin-top: 12px;">
+      <div class="response-header">
+        <span class="status status-400">400 Bad Request</span>
+        <span style="color: var(--text-dim); font-size: 13px;">Parámetros inválidos</span>
+      </div>
+      <div class="code-block" style="border:none; border-radius:0; margin:0;">
+        <div class="code-header">Response JSON</div>
+        <pre>{ <span class="p">"detail"</span>: <span class="s">"Surface debe ser uno de: ['Hard', 'Clay', 'Grass', 'Carpet']"</span> }</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- GET / -->
+  <section>
+    <div class="endpoint-card">
+      <div class="endpoint-header">
+        <span class="method method-get">GET</span>
+        <span class="path">/</span>
+      </div>
+      <div class="endpoint-desc">Health check. Confirma que el servidor está corriendo.</div>
+      <div class="code-block" style="border:none; border-radius:0; margin:0; border-top: 1px solid var(--border);">
+        <div class="code-header">Response JSON</div>
+        <pre>{ <span class="p">"status"</span>: <span class="s">"ok"</span>, <span class="p">"message"</span>: <span class="s">"🎾 Tennis Predictor API corriendo"</span> }</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- EJEMPLOS -->
+  <section>
+    <h2>Ejemplos de peticiones</h2>
+
+    <!-- Ej 1 -->
+    <h3 style="margin-bottom: 4px; margin-top: 8px;">Básico — solo nombres y superficie</h3>
+    <p style="color: var(--text-mid); font-size: 13px; margin-bottom: 12px;">El modelo usa ranking y edad del último CSV disponible.</p>
+    <div class="code-block">
+      <div class="code-header">
+        curl
+        <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+      </div>
+      <pre><span class="k">curl</span> -X POST http://localhost:8000/predict \
+  -H <span class="s">"Content-Type: application/json"</span> \
+  -d <span class="s">'{
+    "player_a": "Jannik Sinner",
+    "player_b": "Daniil Medvedev",
+    "surface": "Hard"
+  }'</span></pre>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header">
+        Python — requests
+        <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+      </div>
+      <pre><span class="k">import</span> requests
+
+resp = requests.<span class="k">post</span>(<span class="s">"http://localhost:8000/predict"</span>, json={
+    <span class="p">"player_a"</span>: <span class="s">"Jannik Sinner"</span>,
+    <span class="p">"player_b"</span>: <span class="s">"Daniil Medvedev"</span>,
+    <span class="p">"surface"</span>:  <span class="s">"Hard"</span>,
+})
+data = resp.json()
+<span class="k">print</span>(data[<span class="s">"winner"</span>], data[<span class="s">"prob_winner"</span>], data[<span class="s">"confidence"</span>])</pre>
+    </div>
+
+    <!-- Ej 2 -->
+    <h3 style="margin-bottom: 4px; margin-top: 32px;">Con ranking y edad actuales — mayor precisión</h3>
+    <p style="color: var(--text-mid); font-size: 13px; margin-bottom: 12px;">Recomendado para partidos donde el ranking o la edad cambiaron mucho desde el último CSV.</p>
+    <div class="code-block">
+      <div class="code-header">
+        curl
+        <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+      </div>
+      <pre><span class="k">curl</span> -X POST http://localhost:8000/predict \
+  -H <span class="s">"Content-Type: application/json"</span> \
+  -d <span class="s">'{
+    "player_a": "Carlos Alcaraz",
+    "player_b": "Novak Djokovic",
+    "surface":  "Grass",
+    "rank_a":   1,
+    "rank_b":   7,
+    "age_a":    21,
+    "age_b":    37
+  }'</span></pre>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header">
+        JavaScript — fetch
+        <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+      </div>
+      <pre><span class="k">const</span> res = <span class="k">await</span> fetch(<span class="s">"http://localhost:8000/predict"</span>, {
+  method:  <span class="s">"POST"</span>,
+  headers: { <span class="s">"Content-Type"</span>: <span class="s">"application/json"</span> },
+  body: JSON.stringify({
+    <span class="p">player_a</span>: <span class="s">"Carlos Alcaraz"</span>,
+    <span class="p">player_b</span>: <span class="s">"Novak Djokovic"</span>,
+    <span class="p">surface</span>:  <span class="s">"Grass"</span>,
+    <span class="p">rank_a</span>:   <span class="n">1</span>,
+    <span class="p">rank_b</span>:   <span class="n">7</span>,
+    <span class="p">age_a</span>:    <span class="n">21</span>,
+    <span class="p">age_b</span>:    <span class="n">37</span>,
+  })
+})
+<span class="k">const</span> { winner, prob_winner, confidence } = <span class="k">await</span> res.json()</pre>
+    </div>
+  </section>
+
+  <!-- CONFIANZA -->
+  <section>
+    <h2>Niveles de confianza</h2>
+    <div class="conf-grid">
+      <div class="conf-card" style="border-color: #00e67644;">
+        <div class="conf-icon">🟢</div>
+        <div class="conf-label" style="color: var(--green);">Alta</div>
+        <div class="conf-range">&gt; 70%</div>
+        <div class="conf-desc">El modelo tiene alta certeza. Diferencia clara de nivel entre los jugadores.</div>
+      </div>
+      <div class="conf-card" style="border-color: #ffd60044;">
+        <div class="conf-icon">🟡</div>
+        <div class="conf-label" style="color: var(--yellow);">Media</div>
+        <div class="conf-range">58% – 70%</div>
+        <div class="conf-desc">Hay un leve favorito. El resultado es predecible pero no garantizado.</div>
+      </div>
+      <div class="conf-card" style="border-color: #ff174444;">
+        <div class="conf-icon">🔴</div>
+        <div class="conf-label" style="color: var(--red);">Baja</div>
+        <div class="conf-range">&lt; 58%</div>
+        <div class="conf-desc">Partido muy parejo. Las métricas no dan ventaja clara a ninguno.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SUPERFICIES -->
+  <section>
+    <h2>Superficies disponibles</h2>
+    <div class="surfaces">
+      <div class="surf-card">
+        <div class="surf-icon">🔵</div>
+        <div class="surf-name">"Hard"</div>
+        <div class="surf-ex">US Open, Australian Open</div>
+      </div>
+      <div class="surf-card">
+        <div class="surf-icon">🟤</div>
+        <div class="surf-name">"Clay"</div>
+        <div class="surf-ex">Roland Garros, Madrid</div>
+      </div>
+      <div class="surf-card">
+        <div class="surf-icon">🟢</div>
+        <div class="surf-name">"Grass"</div>
+        <div class="surf-ex">Wimbledon, Queen's</div>
+      </div>
+      <div class="surf-card">
+        <div class="surf-icon">⚪</div>
+        <div class="surf-name">"Carpet"</div>
+        <div class="surf-ex">Torneos indoor (histórico)</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NOTAS -->
+  <section>
+    <h2>Notas técnicas</h2>
+    <div class="endpoint-card">
+      <div class="params-section">
+        <table>
+          <tbody>
+            <tr>
+              <td style="width:180px; color: var(--text-dim); font-family: var(--mono); font-size: 12px;">Modelo</td>
+              <td class="param-desc">XGBoost (500 árboles, max_depth 6) entrenado con datos ATP 2010-2025</td>
+            </tr>
+            <tr>
+              <td style="color: var(--text-dim); font-family: var(--mono); font-size: 12px;">Precisión en test</td>
+              <td class="param-desc">~65-66% sobre partidos históricos no vistos. Los modelos comerciales de apuestas andan en 67-70%.</td>
+            </tr>
+            <tr>
+              <td style="color: var(--text-dim); font-family: var(--mono); font-size: 12px;">Pesos finales</td>
+              <td class="param-desc">55% ELO por superficie + 45% XGBoost</td>
+            </tr>
+            <tr>
+              <td style="color: var(--text-dim); font-family: var(--mono); font-size: 12px;">Features clave</td>
+              <td class="param-desc">Ranking ATP, ELO por superficie, racha actual, forma ponderada últimos 5, edad, head-to-head</td>
+            </tr>
+            <tr>
+              <td style="color: var(--text-dim); font-family: var(--mono); font-size: 12px;">Nombres de jugadores</td>
+              <td class="param-desc">Deben coincidir exactamente con el dataset Sackmann. Ej: <code>"Carlos Alcaraz"</code>, no <code>"Alcaraz"</code>.</td>
+            </tr>
+            <tr>
+              <td style="color: var(--text-dim); font-family: var(--mono); font-size: 12px;">Modelo en disco</td>
+              <td class="param-desc"><code>tennis_model.pkl</code> — se genera automáticamente al primer arranque. La segunda vez carga en segundos.</td>
+            </tr>
+            <tr>
+              <td style="color: var(--text-dim); font-family: var(--mono); font-size: 12px;">Reentrenar</td>
+              <td class="param-desc">Borrar <code>tennis_model.pkl</code> y reiniciar el servidor, o llamar <code>predictor.train(force_retrain=True)</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>🎾 Tennis Predictor API — v1.0</span>
+    <span>XGBoost · ELO · FastAPI · Sackmann Dataset</span>
+  </footer>
+
+</div>
+
+<script>
+  function copyCode(btn) {
+    const pre = btn.closest('.code-block').querySelector('pre')
+    const text = pre.innerText
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = 'Copiado!'
+      setTimeout(() => btn.textContent = 'Copiar', 1500)
+    })
+  }
+</script>
+</body>
+</html>

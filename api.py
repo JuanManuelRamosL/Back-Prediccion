@@ -4,11 +4,14 @@
 Correr con:
     uvicorn api:app --reload
 
-Endpoint:
-    POST /predict
+Endpoints:
+    GET  /        → health check
+    GET  /docs-ui → documentación visual
+    POST /predict → predicción
 """
 
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from typing import Optional
 from predict import TennisPredictor
@@ -54,7 +57,17 @@ def it(v):
     return int(v) if v is not None else None
 
 
-# ── Endpoint ──────────────────────────────────────────────────────
+
+
+@app.get("/")
+def root():
+    return {"status": "ok", "message": "🎾 Tennis Predictor API corriendo"}
+
+
+@app.get("/docs-ui", response_class=FileResponse)
+def docs_ui():
+    return FileResponse("docs.html", media_type="text/html")
+
 
 @app.post("/predict")
 def predict(req: PredictRequest):
@@ -99,8 +112,3 @@ def predict(req: PredictRequest):
             "h2h_total":      it(d["h2h_total"]),
         }
     }
-
-
-@app.get("/")
-def root():
-    return {"status": "ok", "message": "🎾 Tennis Predictor API corriendo"}
