@@ -10,13 +10,25 @@ Endpoints:
     POST /predict → predicción
 """
 
+
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import Optional
 from predict import TennisPredictor
 
+
 app = FastAPI(title="Tennis Predictor API", version="1.0")
+
+# ── Middleware CORS ──────────────────────────────────────────────
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # Permite todos los orígenes
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 # ── Carga el modelo UNA sola vez al arrancar ──────────────────────
 predictor = TennisPredictor()
@@ -66,7 +78,7 @@ def root():
 
 @app.get("/docs-ui", response_class=FileResponse)
 def docs_ui():
-    return FileResponse("docs.html", media_type="text/html")
+    return FileResponse("index.html", media_type="text/html")
 
 
 @app.post("/predict")

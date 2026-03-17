@@ -1,8 +1,11 @@
 # requirements.txt
 # Añade aquí los paquetes necesarios para tu proyecto
 # Ejemplo:
+fastapi
+uvicorn[standard]
+xgboost
+scikit-learn
 pandas
 numpy
-scikit-learn
-fastapi
-uvicorn
+joblib
+ 
